@@ -1,4 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necessário para o consumo da API de resultados (http) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Gerador de Apostas"
         android:name="${applicationName}"

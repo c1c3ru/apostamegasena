@@ -48,8 +48,11 @@ android {
 
     buildTypes {
         release {
-            // Signing with the release keys for Play Store submission
-            signingConfig = signingConfigs.getByName("debug")
+            // CORRIGIDO: antes usava signingConfigs.getByName("debug").
+            // Para a Play Store o AAB precisa ser assinado com a chave de release
+            // (android/key.properties + keystore). Sem key.properties válido o
+            // build de release falha — criar/guardar a keystore antes de subir.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
