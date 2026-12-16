@@ -235,7 +235,12 @@ class _GeneratorPageState extends State<GeneratorPage> {
     buffer.writeln('');
     buffer.writeln('Gerado pelo app Gerador de Apostas');
     
-    Share.share(buffer.toString(), subject: 'Minhas Apostas - $lotteryName');
+    SharePlus.instance.share(
+      ShareParams(
+        text: buffer.toString(),
+        subject: 'Minhas Apostas - $lotteryName',
+      ),
+    );
   }
 
   @override

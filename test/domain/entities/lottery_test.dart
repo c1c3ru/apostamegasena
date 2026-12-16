@@ -115,7 +115,8 @@ void main() {
         mostFrequentNumbers: [10, 53, 5],
       );
 
-      // Assert — props contém: type, name, numbersToPick, mostFrequentNumbers, minNumber, maxNumber
+      // Assert — props contém: type, name, numbersToPick, mostFrequentNumbers,
+      // minNumber, maxNumber, minNumbersToPick, maxNumbersToPick
       expect(lottery.props, [
         LotteryType.megaSena,
         'Mega-Sena',
@@ -123,6 +124,8 @@ void main() {
         [10, 53, 5],
         1,   // minNumber padrão
         60,  // maxNumber padrão
+        6,   // minNumbersToPick padrão (= numbersToPick)
+        6,   // maxNumbersToPick padrão (= numbersToPick)
       ]);
     });
   });
