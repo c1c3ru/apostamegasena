@@ -53,6 +53,7 @@ android {
             // Para a Play Store o AAB precisa ser assinado com a chave de release
             // (android/key.properties + keystore). Sem key.properties válido o
             // build de release falha — criar/guardar a keystore antes de subir.
+            isDebuggable = false
             signingConfig = signingConfigs.getByName("release")
         }
     }

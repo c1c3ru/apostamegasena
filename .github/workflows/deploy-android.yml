@@ -50,8 +50,16 @@ jobs:
           printf '%s' "$KEYSTORE" | base64 --decode > android/upload-keystore.jks
           printf 'storeFile=../upload-keystore.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' \
             "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
-          unset KEYSTORE STORE_PASSWORD KEY_PASSWORD KEY_ALIAS
+          unset KEYSTORE KEY_PASSWORD
           flutter build appbundle --release --no-pub
+          bundle=build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$bundle"
+          keytool -printcert -jarfile "$bundle" -rfc > "$RUNNER_TEMP/signed.pem"
+          keytool -exportcert -keystore android/upload-keystore.jks -storepass:env STORE_PASSWORD \
+            -alias "$KEY_ALIAS" > "$RUNNER_TEMP/expected.der"
+          openssl x509 -in "$RUNNER_TEMP/signed.pem" -outform DER -out "$RUNNER_TEMP/signed.der"
+          cmp "$RUNNER_TEMP/signed.der" "$RUNNER_TEMP/expected.der"
+          if openssl x509 -in "$RUNNER_TEMP/signed.pem" -noout -subject | grep -qi 'Android Debug'; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-aab
