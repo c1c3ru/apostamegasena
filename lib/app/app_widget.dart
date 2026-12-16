@@ -27,7 +27,7 @@ class _AppWidgetState extends State<AppWidget> {
       animation: _themeManager,
       builder: (context, _) {
         return MaterialApp.router(
-          title: 'Gerador Mega Sena',
+          title: 'Gerador de Números — Loterias Brasileiras',
           debugShowCheckedModeBanner: false,
           theme: ThemeManager.lightTheme,
           darkTheme: ThemeManager.darkTheme,

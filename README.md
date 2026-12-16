@@ -1,4 +1,4 @@
-# 🍀 Gerador de Apostas - Loterias Brasileiras
+# 🍀 Gerador de Números - Loterias Brasileiras
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

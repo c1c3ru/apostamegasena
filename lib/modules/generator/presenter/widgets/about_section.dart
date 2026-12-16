@@ -2,6 +2,7 @@
 // ARQUIVO: lib/modules/generator/presenter/widgets/about_section.dart
 // =========================================================================
 import 'package:flutter/material.dart';
+import 'package:flutter_modular/flutter_modular.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'api_status_dialog.dart';
 
@@ -66,24 +67,41 @@ class _AboutSectionState extends State<AboutSection> {
     final versionLabel =
         info == null ? '...' : 'Versão ${info.version} (build ${info.buildNumber})';
 
-    return InkWell(
-      onTap: _onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Column(
-          children: [
-            Text(
-              'Gerador de Apostas',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: _onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Column(
+                children: [
+                  Text(
+                    'Gerador de Números — Loterias Brasileiras',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(versionLabel, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
             ),
-            const SizedBox(height: 2),
-            Text(versionLabel, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
+          ),
+          const SizedBox(height: 2),
+          TextButton(
+            onPressed: () => Modular.to.pushNamed('/privacy'),
+            style: TextButton.styleFrom(
+              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Política de Privacidade'),
+          ),
+        ],
       ),
     );
   }
