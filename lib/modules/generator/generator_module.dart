@@ -11,6 +11,7 @@ import './presenter/generator_page.dart';
 import './presenter/history_page.dart';
 import './presenter/statistics_page.dart';
 import './presenter/comparison_page.dart';
+import './presenter/privacy_policy_page.dart';
 
 class GeneratorModule extends Module {
   @override
@@ -29,6 +30,7 @@ class GeneratorModule extends Module {
   @override
   void routes(r) {
     r.child('/', child: (context) => const GeneratorPage());
+    r.child('/privacy', child: (context) => const PrivacyPolicyPage());
     r.child('/history', child: (context) => HistoryPage(repository: Modular.get<BetHistoryRepository>()));
     r.child('/statistics', child: (context) {
       // Argumentos acessados dentro do callback para evitar crash na inicialização

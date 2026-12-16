@@ -3,7 +3,7 @@
     <!-- Necessário para o consumo da API de resultados (http) -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Gerador de Apostas"
+        android:label="Gerador de Números — Loterias Brasileiras"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

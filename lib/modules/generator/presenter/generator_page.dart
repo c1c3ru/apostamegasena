@@ -95,9 +95,10 @@ class _GeneratorPageState extends State<GeneratorPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Este aplicativo NÃO garante ganhos. '
-                    'Jogue com responsabilidade. '
-                    'A probabilidade de acertar a Mega-Sena é de 1 em 50 milhões — '
+                    'Conteúdo destinado a maiores de 18 anos. Este app apenas gera '
+                    'números — não vende, não aposta e não processa pagamentos. '
+                    'Ele NÃO garante ganhos. Jogue com responsabilidade: '
+                    'a probabilidade de acertar a Mega-Sena é de 1 em 50 milhões — '
                     'nenhuma estratégia altera esse número.',
                     style: TextStyle(
                       color: Colors.red.shade50,
@@ -233,7 +234,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
     }
     
     buffer.writeln('');
-    buffer.writeln('Gerado pelo app Gerador de Apostas');
+    buffer.writeln('Gerado pelo app Gerador de Números - Loterias Brasileiras');
     
     SharePlus.instance.share(
       ShareParams(
@@ -249,7 +250,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🍀 Gerador de Apostas'),
+        title: const Text('🍀 Gerador de Números'),
         actions: [
           IconButton(
             icon: Icon(

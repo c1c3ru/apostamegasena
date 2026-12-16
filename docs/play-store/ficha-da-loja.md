@@ -1,13 +1,11 @@
-# Ficha da loja — Gerador de Apostas (apostamegasena)
+# Ficha da loja — Gerador de Números — Loterias Brasileiras (apostamegasena)
 
 Rascunho em português, pronto para colar no Play Console. **Não publicado.**
-Package: `com.c1c3ru.apostamegasena` · versão 1.0.0+3.
-PENDENTE: decisão sobre o título (ver `readiness.md` — manter "Gerador de Apostas" ou trocar para "Gerador de Números — Loterias Brasileiras").
+Package: `com.c1c3ru.apostamegasena` · versão 1.0.0+4.
 
-## Título (máx. 30 caracteres)
+## Título curto proposto para a loja (máx. 30 caracteres)
 
-Opção A (atual): `Gerador de Apostas`
-Opção B (recomendada — menor risco de classificação como jogo de azar): `Gerador de Números`
+`Gerador de Números`
 
 ## Descrição curta (máx. 80 caracteres)
 
@@ -18,7 +16,7 @@ Opção B (recomendada — menor risco de classificação como jogo de azar): `G
 ```
 Gere seus jogos para as loterias brasileiras de forma rápida e organizada.
 
-O Gerador de Apostas cria combinações para Mega-Sena, Lotofácil, Quina, Dupla Sena e Timemania, com diferentes estratégias: números mais frequentes, entropia, filtros matemáticos ou aleatoriedade pura. Você escolhe quantos jogos gerar (de 1 a 20), confere se há duplicadas e compartilha os números com quem quiser.
+O Gerador de Números — Loterias Brasileiras cria combinações para Mega-Sena, Lotofácil, Quina, Dupla Sena e Timemania, com diferentes estratégias: números mais frequentes, entropia, filtros matemáticos ou aleatoriedade pura. Você escolhe quantos jogos gerar (de 1 a 20), confere se há duplicadas e compartilha os números com quem quiser.
 
 O que o app faz:
 • Geração de jogos para 5 modalidades
@@ -47,9 +45,12 @@ Este aplicativo apenas gera combinações de números. Ele não aposta por você
 - Classificação etária: **não preencher por conta própria** — responder o questionário de classificação no Play Console com honestidade (conteúdo de simulação de loteria). Tratar o app como 18+ nos textos.
 - Data Safety: declarar conforme `politica-de-privacidade.md`. Rascunho: o app não coleta nem compartilha dados pessoais; consulta pública de resultados; preferências salvas só no aparelho.
 
-## Assets que faltam (não estão no repo)
+## Recursos gráficos
 
-- Ícone da loja 512×512 PNG.
+- Ícone pronto em `assets/icon-512.png`.
+
+Ainda faltam os seguintes materiais.
+
 - Gráfico de destaque 1024×500.
 - Prints de telefone (mínimo 2; recomendado 4–8): tela de geração, escolha de modalidade/estratégia, resultado com números, compartilhamento.
 - Vídeo: opcional.
