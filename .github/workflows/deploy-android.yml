@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: A validação apenas autentica. O envio libera a versão para testadores internos.
+        description: A validação consulta o app sem alterações. O envio libera a versão para testadores internos.
         type: choice
         required: true
         default: validar
@@ -91,6 +91,21 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: test -n "$PLAY_TOKEN"
+      - name: Consultar app no Google Play
+        if: inputs.operation == 'validar'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS --max-time 30 --retry 2 -o "$RUNNER_TEMP/play-check.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $PLAY_TOKEN" \
+            'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.c1c3ru.apostamegasena/deviceTierConfigs?pageSize=1')
+          echo "Google Play GET com.c1c3ru.apostamegasena - HTTP $status"
+          if [[ "$status" != 200 ]]; then
+            jq -r '.error.message // "Falha ao consultar o app"' "$RUNNER_TEMP/play-check.json"
+            exit 1
+          fi
+          jq -e 'type == "object" and (has("error") | not)' "$RUNNER_TEMP/play-check.json" >/dev/null
       - name: Enviar para teste interno
         if: inputs.operation == 'interno'
         env:
