@@ -101,6 +101,10 @@ jobs:
             -H "Authorization: Bearer $PLAY_TOKEN" \
             'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.c1c3ru.apostamegasena/deviceTierConfigs?pageSize=1')
           echo "Google Play GET com.c1c3ru.apostamegasena - HTTP $status"
+          if [[ "$status" == 204 ]]; then
+            echo "Consulta aceita sem conteúdo."
+            exit 0
+          fi
           if [[ "$status" != 200 ]]; then
             jq -r '.error.message // "Falha ao consultar o app"' "$RUNNER_TEMP/play-check.json"
             exit 1

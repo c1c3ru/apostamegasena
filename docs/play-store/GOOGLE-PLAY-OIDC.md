@@ -25,7 +25,7 @@ Em Actions → Google Play - Android → Run workflow, escolha `main` e mantenha
 gh workflow run deploy-android.yml --repo c1c3ru/apostamegasena --ref main -f operation=validar
 ```
 
-O job de build deve ser ignorado e o job `play` deve confirmar a emissão do token. Em seguida, o job consulta a [API de configurações de dispositivos](https://developers.google.com/android-publisher/api-ref/rest/v3/applications.deviceTierConfigs/list) do pacote. HTTP 200 confirma leitura. A operação não cria edições nem versões e não testa assinatura ou permissão para publicar. Em caso de HTTP 404, confira o pacote e o cadastro do app na Play.
+O job de build deve ser ignorado e o job `play` deve confirmar a emissão do token. Em seguida, o job consulta a [API de configurações de dispositivos](https://developers.google.com/android-publisher/api-ref/rest/v3/applications.deviceTierConfigs/list) do pacote. HTTP 200 indica uma resposta JSON e HTTP 204 indica que a consulta foi aceita sem conteúdo. A operação não cria edições nem versões e não testa assinatura ou permissão para publicar. Em caso de HTTP 404, confira o pacote e o cadastro do app na Play.
 
 ## Antes do primeiro envio
 
