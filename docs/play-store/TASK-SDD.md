@@ -1,3 +1,5 @@
+> O procedimento atual de autenticação e envio está no [guia de Google Play com OIDC](GOOGLE-PLAY-OIDC.md). As referências abaixo a tags e chaves JSON são históricas.
+
 # TASK-SDD — Gerador de números: publicação 1.0.0 na Google Play
 
 Repo: `c1c3ru/apostamegasena` · branch: `play-store/apostamegasena` · PR draft: **#5**

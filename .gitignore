@@ -45,3 +45,7 @@ app.*.map.json
 /android/app/release
 /android/build/
 /android/app/build/
+
+# Credenciais locais do Google Cloud
+/aposta-megasena-????????????.json
+gha-creds-*.json
