@@ -4,9 +4,15 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,6 +21,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.1'
           channel: stable
           cache: true
 
@@ -30,17 +37,46 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Calcular versão automática
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)\+[0-9]+.*$/\1/p' pubspec.yaml)"
+          [[ -n "$base" ]]
+          code=$((GITHUB_RUN_NUMBER + 4))
+          name="${base}-ci.${GITHUB_RUN_NUMBER}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
       - name: Build com versão automática
         run: |
-          VERSION_NAME=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          BUILD_NUMBER=$(( ${{ github.run_number }} + 4 ))
-          echo "Versão $VERSION_NAME ($BUILD_NUMBER)"
-          flutter build apk --release --build-name=$VERSION_NAME --build-number=$BUILD_NUMBER
-          flutter build appbundle --release --build-name=$VERSION_NAME --build-number=$BUILD_NUMBER
+          flutter build apk --release --build-name='${{ steps.version.outputs.name }}' --build-number='${{ steps.version.outputs.code }}'
+          flutter build appbundle --release --build-name='${{ steps.version.outputs.name }}' --build-number='${{ steps.version.outputs.code }}'
 
       - uses: actions/upload-artifact@v4
         with:
-          name: gerador_de_apostas-${{ github.run_number }}
+          name: gerador_de_apostas-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}
           path: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preparar arquivos da Release
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/gerador_de_apostas-v${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/gerador_de_apostas-v${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}.aab"
+          (cd dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
+
+      - name: Criar Release versionada no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ steps.version.outputs.name }}+${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "Gerador de Números $TAG" \
+            --generate-notes dist/*.apk dist/*.aab dist/SHA256SUMS.txt
