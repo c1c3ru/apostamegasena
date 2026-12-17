@@ -12,6 +12,7 @@ import './presenter/history_page.dart';
 import './presenter/statistics_page.dart';
 import './presenter/comparison_page.dart';
 import './presenter/privacy_policy_page.dart';
+import './presenter/terms_page.dart';
 
 class GeneratorModule extends Module {
   @override
@@ -31,22 +32,33 @@ class GeneratorModule extends Module {
   void routes(r) {
     r.child('/', child: (context) => const GeneratorPage());
     r.child('/privacy', child: (context) => const PrivacyPolicyPage());
-    r.child('/history', child: (context) => HistoryPage(repository: Modular.get<BetHistoryRepository>()));
-    r.child('/statistics', child: (context) {
-      // Argumentos acessados dentro do callback para evitar crash na inicialização
-      final args = Modular.args.data as Map<String, dynamic>;
-      return StatisticsPage(
-        bets: args['bets'] as List<List<int>>,
-        lottery: args['lottery'],
-      );
-    });
-    r.child('/comparison', child: (context) {
-      // Argumentos acessados dentro do callback para evitar crash na inicialização
-      final args = Modular.args.data as Map<String, dynamic>;
-      return ComparisonPage(
-        bets: args['bets'] as List<List<int>>,
-        lottery: args['lottery'],
-      );
-    });
+    r.child('/terms', child: (context) => const TermsPage());
+    r.child(
+      '/history',
+      child: (context) =>
+          HistoryPage(repository: Modular.get<BetHistoryRepository>()),
+    );
+    r.child(
+      '/statistics',
+      child: (context) {
+        // Argumentos acessados dentro do callback para evitar crash na inicialização
+        final args = Modular.args.data as Map<String, dynamic>;
+        return StatisticsPage(
+          bets: args['bets'] as List<List<int>>,
+          lottery: args['lottery'],
+        );
+      },
+    );
+    r.child(
+      '/comparison',
+      child: (context) {
+        // Argumentos acessados dentro do callback para evitar crash na inicialização
+        final args = Modular.args.data as Map<String, dynamic>;
+        return ComparisonPage(
+          bets: args['bets'] as List<List<int>>,
+          lottery: args['lottery'],
+        );
+      },
+    );
   }
 }
