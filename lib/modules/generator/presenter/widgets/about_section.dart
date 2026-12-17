@@ -48,7 +48,9 @@ class _AboutSectionState extends State<AboutSection> {
       return;
     }
     if (remaining <= 5) {
-      final label = remaining == 1 ? 'Falta 1 toque' : 'Faltam $remaining toques';
+      final label = remaining == 1
+          ? 'Falta 1 toque'
+          : 'Faltam $remaining toques';
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -64,8 +66,9 @@ class _AboutSectionState extends State<AboutSection> {
   @override
   Widget build(BuildContext context) {
     final info = _packageInfo;
-    final versionLabel =
-        info == null ? '...' : 'Versão ${info.version} (build ${info.buildNumber})';
+    final versionLabel = info == null
+        ? '...'
+        : 'Versão ${info.version} (build ${info.buildNumber})';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -80,13 +83,20 @@ class _AboutSectionState extends State<AboutSection> {
                 children: [
                   Text(
                     'Gerador de Números — Loterias Brasileiras',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 2),
-                  Text(versionLabel, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    versionLabel,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Desenvolvedor: c1c3ru',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -100,6 +110,15 @@ class _AboutSectionState extends State<AboutSection> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: const Text('Política de Privacidade'),
+          ),
+          TextButton(
+            onPressed: () => Modular.to.pushNamed('/terms'),
+            style: TextButton.styleFrom(
+              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Termos de Uso'),
           ),
         ],
       ),

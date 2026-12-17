@@ -64,9 +64,19 @@ class PrivacyPolicyPage extends StatelessWidget {
           'continuado do app após a mudança indica concordância com a nova '
           'versão.',
     ),
+    ('9. Contato', 'Dúvidas sobre esta política: cicerosilva.ifce@gmail.com'),
     (
-      '9. Contato',
-      'Dúvidas sobre esta política: cicerosilva.ifce@gmail.com',
+      '10. Termos de Uso',
+      'O aplicativo é uma ferramenta informativa para gerar combinações e '
+          'consultar resultados públicos. Não realiza apostas, não vende '
+          'bilhetes e não garante prêmios. A loteria envolve risco; use com '
+          'responsabilidade. Você pode apagar jogos e preferências limpando '
+          'os dados ou desinstalando o app. Ao compartilhar uma combinação, '
+          'você escolhe o aplicativo e o destinatário. O uso deve respeitar '
+          'a legislação aplicável. O tratamento descrito nesta política '
+          'observa a finalidade, necessidade, transparência e segurança '
+          'previstas nos arts. 6º, 17, 18 e 46 da Lei nº 13.709/2018 (LGPD). '
+          'Desenvolvedor: c1c3ru.',
     ),
   ];
 
@@ -92,10 +102,9 @@ class PrivacyPolicyPage extends StatelessWidget {
           for (final (title, body) in _sections) ...[
             Text(
               title,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(body, style: Theme.of(context).textTheme.bodyMedium),
