@@ -49,3 +49,6 @@ app.*.map.json
 # Credenciais locais do Google Cloud
 /aposta-megasena-????????????.json
 gha-creds-*.json
+android/key.properties
+*.jks
+*.keystore

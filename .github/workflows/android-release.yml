@@ -1,0 +1,46 @@
+name: Android release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/upload-keystore.jks
+          cat > android/key.properties <<PROPS
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=upload-keystore.jks
+          PROPS
+
+      - run: flutter pub get
+
+      - name: Build com versão automática
+        run: |
+          VERSION_NAME=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          BUILD_NUMBER=$(( ${{ github.run_number }} + 4 ))
+          echo "Versão $VERSION_NAME ($BUILD_NUMBER)"
+          flutter build apk --release --build-name=$VERSION_NAME --build-number=$BUILD_NUMBER
+          flutter build appbundle --release --build-name=$VERSION_NAME --build-number=$BUILD_NUMBER
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gerador_de_apostas-${{ github.run_number }}
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
