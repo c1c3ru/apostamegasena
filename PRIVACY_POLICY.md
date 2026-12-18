@@ -1,33 +1,43 @@
-# Política de Privacidade
+# Política de Privacidade — Gerador de Números — Loterias Brasileiras
 
-**Última atualização:** 02 de Julho de 2026
+Última atualização em 16/12/2026.
 
-A privacidade dos nossos usuários é muito importante para nós. Esta Política de Privacidade explica como o aplicativo **Gerador de Apostas (Aposta Mega-Sena)** coleta, usa e protege as suas informações.
+## 1. O que o app faz
 
-## 1. Coleta de Dados Pessoais
+O Gerador de Números — Loterias Brasileiras gera combinações de números para as loterias brasileiras (Mega-Sena, Lotofácil, Quina, Dupla Sena e Timemania). O app não realiza apostas, não vende bilhetes, não processa pagamentos e não tem vínculo com a Caixa Econômica Federal ou com qualquer operador de loteria.
 
-O aplicativo **Gerador de Apostas** foi desenvolvido para ser uma ferramenta útil e segura. **Nós não coletamos, não armazenamos e não compartilhamos** nenhum dado pessoal identificável (como nome, e-mail, telefone, localização ou informações financeiras) de nossos usuários. 
+## 2. Dados que coletamos
 
-## 2. Armazenamento Local
+O desenvolvedor não mantém cadastro pessoal. Não pedimos nome, e-mail, CPF, endereço, localização ou dados de pagamento. Não há criação de conta nem login. As preferências e os jogos gerados são salvos no aparelho (sujeitos ao backup do Android) e podem ser apagados ao limpar os dados do app ou desinstalá-lo.
 
-Todas as informações geradas dentro do aplicativo, como o histórico das suas apostas ou as configurações do aplicativo, são armazenadas **localmente no seu dispositivo** (usando armazenamento nativo do aparelho). Nenhuma informação sua é enviada para os nossos servidores ou para terceiros.
+## 3. Dados enviados pela rede
 
-## 3. Uso da Internet
+O app consulta resultados anteriores de loterias por meio de uma API pública de resultados da Caixa. A API recebe o IP da conexão. A consulta não inclui nome, e-mail, identificadores do aparelho ou os números que você gerou.
 
-O aplicativo pode utilizar a internet caso possua algum recurso que busque os resultados mais recentes das loterias em fontes públicas, porém nenhum dado do seu dispositivo é enviado durante essas consultas.
+## 4. Compartilhamento
 
-## 4. Anúncios e Analytics (Se aplicável)
+Ao compartilhar, você envia ao aplicativo escolhido o nome da loteria, os números dos jogos e o nome deste app. Você escolhe o destinatário e decide se quer enviar a mensagem.
 
-Atualmente, o aplicativo não utiliza ferramentas de rastreamento de uso (Analytics) de terceiros. Se no futuro integrarmos serviços de terceiros (como Google AdMob para anúncios ou Firebase Analytics), esta política será atualizada e o Google Play Service será responsável pela gerência desses dados de acordo com a política de privacidade do Google.
+## 5. Chave Pix de apoio ao desenvolvedor
 
-## 5. Crianças
+O app exibe, de forma opcional, uma chave Pix para quem desejar presentear voluntariamente o desenvolvedor. É apenas uma chave copiada para a área de transferência: o app não processa nenhum pagamento e não tem acesso a nenhuma transação feita por você.
 
-O aplicativo não é direcionado a crianças menores de 13 anos. Como não coletamos dados pessoais, não coletamos intencionalmente informações de crianças. 
+## 6. Menores de idade
 
-## 6. Mudanças nesta Política de Privacidade
+O app é destinado a maiores de 18 anos. Não coletamos dados de crianças ou adolescentes.
 
-Podemos atualizar nossa Política de Privacidade de tempos em tempos. É aconselhável revisar esta página periodicamente para quaisquer alterações. Quaisquer mudanças entram em vigor imediatamente após serem publicadas nesta página.
+## 7. Jogo responsável
 
-## 7. Contato
+Loteria é jogo de azar. Nenhum número, estratégia ou estatística apresentada pelo app aumenta a probabilidade de ganhar. O app não garante prêmios. Jogue com responsabilidade e somente com valores que você pode perder.
 
-Se você tiver alguma dúvida ou sugestão sobre nossa Política de Privacidade, entre em contato conosco através do e-mail de suporte fornecido na loja do Google Play.
+## 8. Alterações nesta política
+
+Se esta política mudar, a nova versão aparecerá nesta tela com a data de atualização. O uso continuado do app após a mudança indica concordância com a nova versão.
+
+## 9. Contato
+
+Dúvidas sobre esta política: cicerosilva.ifce@gmail.com
+
+## Termos de uso
+
+Use apenas se tiver 18 anos ou mais. O gerador não registra apostas, não garante prêmios e não aumenta a probabilidade de ganhar. O compartilhamento é opcional. Para remover jogos e preferências, limpe os dados locais. Desenvolvedor: c1c3ru. A política considera os arts. 6º, 17, 18 e 46 da Lei nº 13.709/2018 (LGPD).

@@ -8,11 +8,11 @@ O Gerador de Números — Loterias Brasileiras gera combinações de números pa
 
 ## 2. Dados que coletamos
 
-O app não coleta, não armazena em servidor e não compartilha dados pessoais. Não pedimos nome, e-mail, CPF, endereço, localização ou dados de pagamento. Não há criação de conta nem login. As preferências e os jogos gerados são salvos somente no aparelho (armazenamento local) e podem ser apagados ao limpar os dados do app ou desinstalá-lo.
+O desenvolvedor não mantém cadastro pessoal. Não pedimos nome, e-mail, CPF, endereço, localização ou dados de pagamento. Não há criação de conta nem login. As preferências e os jogos gerados são salvos no aparelho (sujeitos ao backup do Android) e podem ser apagados ao limpar os dados do app ou desinstalá-lo.
 
 ## 3. Dados enviados pela rede
 
-O app consulta resultados anteriores de loterias por meio de uma API pública de resultados da Caixa. Essa consulta é uma leitura de dados públicos e não envia dados pessoais, nome, e-mail, identificadores do aparelho ou os números que você gerou.
+O app consulta resultados anteriores de loterias por meio de uma API pública de resultados da Caixa. A API recebe o IP da conexão. A consulta não inclui nome, e-mail, identificadores do aparelho ou os números que você gerou.
 
 ## 4. Compartilhamento
 
@@ -37,3 +37,7 @@ Se esta política mudar, a nova versão aparecerá nesta tela com a data de atua
 ## 9. Contato
 
 Dúvidas sobre esta política: cicerosilva.ifce@gmail.com
+
+## Termos de uso
+
+Use apenas se tiver 18 anos ou mais. O gerador não registra apostas, não garante prêmios e não aumenta a probabilidade de ganhar. O compartilhamento é opcional. Para remover jogos e preferências, limpe os dados locais. Desenvolvedor: c1c3ru. A política considera os arts. 6º, 17, 18 e 46 da Lei nº 13.709/2018 (LGPD).

@@ -1,7 +1,7 @@
 # Ficha da loja — Gerador de Números — Loterias Brasileiras (apostamegasena)
 
 Rascunho em português, pronto para colar no Play Console. **Não publicado.**
-Package: `com.c1c3ru.apostamegasena` · versão 1.0.0+4.
+Package: `com.c1c3ru.apostamegasena`.
 
 ## Título curto proposto para a loja (máx. 30 caracteres)
 

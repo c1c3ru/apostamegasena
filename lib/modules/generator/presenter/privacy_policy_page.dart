@@ -18,18 +18,18 @@ class PrivacyPolicyPage extends StatelessWidget {
     ),
     (
       '2. Dados que coletamos',
-      'O app não coleta, não armazena em servidor e não compartilha dados '
+      'O desenvolvedor não mantém um cadastro com dados '
           'pessoais. Não pedimos nome, e-mail, CPF, endereço, localização ou '
           'dados de pagamento. Não há criação de conta nem login. As '
-          'preferências e os jogos gerados são salvos somente no aparelho '
-          '(armazenamento local) e podem ser apagados ao limpar os dados do '
+          'preferências e os jogos gerados são salvos no aparelho '
+          '(sujeitos às configurações de backup do Android) e podem ser apagados ao limpar os dados do '
           'app ou desinstalá-lo.',
     ),
     (
       '3. Dados enviados pela rede',
       'O app consulta resultados anteriores de loterias por meio de uma API '
-          'pública de resultados da Caixa. Essa consulta é uma leitura de '
-          'dados públicos e não envia dados pessoais, nome, e-mail, '
+          'pública de resultados da Caixa. O serviço recebe o IP da conexão para responder. A consulta é de '
+          'dados públicos e não inclui nome, e-mail, '
           'identificadores do aparelho ou os números que você gerou.',
     ),
     (
