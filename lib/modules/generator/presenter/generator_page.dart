@@ -10,8 +10,11 @@ import '../../../app/app_widget.dart';
 import '../data/number_lists.dart';
 import './bloc/generator_bloc.dart';
 import '../domain/entities/lottery.dart';
+import '../domain/entities/opcao_bolao.dart';
+import '../domain/usecases/calcular_opcoes_bolao.dart';
 import '../domain/usecases/generate_bets.dart';
 import './widgets/bet_card.dart';
+import './widgets/opcao_bolao_card.dart';
 import './widgets/about_section.dart';
 
 class GeneratorPage extends StatefulWidget {
@@ -24,10 +27,15 @@ class GeneratorPage extends StatefulWidget {
 class _GeneratorPageState extends State<GeneratorPage> {
   final _bloc = Modular.get<GeneratorBloc>();
   final _numberOfBetsController = TextEditingController(text: '1');
+  final _valorBolaoController = TextEditingController();
+  final _calcularOpcoesBolao = const CalcularOpcoesBolaoUsecase();
   LotteryType _selectedLottery = LotteryType.megaSena;
   GenerationStrategy _selectedStrategy = GenerationStrategy.frequentOnly;
   /// Quantidade de dezenas por jogo (teimosinha). null = usa o padrão da loteria.
   int? _selectedNumberCount;
+  /// Opções de combinações de jogos calculadas a partir do valor de bolão informado.
+  List<OpcaoBolao> _opcoesBolao = [];
+  String? _erroValorBolao;
 
   Lottery get _currentLottery => Lottery.fromType(_selectedLottery);
 
@@ -45,13 +53,48 @@ class _GeneratorPageState extends State<GeneratorPage> {
       _selectedLottery = type;
       // Reseta para o mínimo ao trocar de loteria
       _selectedNumberCount = lottery.minNumbersToPick;
+      // As opções de bolão calculadas eram da loteria anterior — descarta
+      _opcoesBolao = [];
+      _erroValorBolao = null;
     });
     _bloc.add(LotteryTypeChanged(lotteryType: type));
+  }
+
+  void _calcularOpcoesParaValor() {
+    final texto = _valorBolaoController.text.trim().replaceAll(',', '.');
+    final valor = double.tryParse(texto);
+
+    if (valor == null || valor <= 0) {
+      setState(() {
+        _opcoesBolao = [];
+        _erroValorBolao = 'Informe um valor válido maior que zero.';
+      });
+      return;
+    }
+
+    final opcoes = _calcularOpcoesBolao(lottery: _currentLottery, valor: valor);
+
+    setState(() {
+      _opcoesBolao = opcoes;
+      _erroValorBolao = opcoes.isEmpty
+          ? 'Nenhum jogo de ${_currentLottery.name} cabe nesse valor.'
+          : null;
+    });
+  }
+
+  void _gerarComOpcao(OpcaoBolao opcao) {
+    _bloc.add(BetsGenerated(
+      lotteryType: _selectedLottery,
+      numberOfBets: opcao.quantidadeJogos,
+      strategy: _selectedStrategy,
+      numberOfNumbers: opcao.numerosPorJogo,
+    ));
   }
 
   @override
   void dispose() {
     _numberOfBetsController.dispose();
+    _valorBolaoController.dispose();
     _bloc.close();
     super.dispose();
   }
@@ -285,6 +328,8 @@ class _GeneratorPageState extends State<GeneratorPage> {
             _buildPixCard(context),
             const SizedBox(height: 16),
             _buildOptionsCard(context),
+            const SizedBox(height: 16),
+            _buildValorBolaoCard(context),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               icon: const Icon(Icons.casino, color: Colors.white),
@@ -310,6 +355,90 @@ class _GeneratorPageState extends State<GeneratorPage> {
             _buildResults(),
             const SizedBox(height: 8),
             const AboutSection(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildValorBolaoCard(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '💰 Quanto você tem para apostar?',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Informe um valor (ex: valor de bolão) e veja quais combinações de '
+              'jogos cabem nele — do jogo simples ao jogo com mais dezenas.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _valorBolaoController,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    decoration: InputDecoration(
+                      prefixText: 'R\$ ',
+                      hintText: 'Ex: 36,00',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
+                    onSubmitted: (_) => _calcularOpcoesParaValor(),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: _calcularOpcoesParaValor,
+                  child: const Text('Calcular', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            ),
+            if (_erroValorBolao != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _erroValorBolao!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+              ),
+            ],
+            if (_opcoesBolao.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Text(
+                'Opções disponíveis:',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              ListView.separated(
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount: _opcoesBolao.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  return OpcaoBolaoCard(
+                    opcao: _opcoesBolao[index],
+                    color: primaryColor,
+                    onGerar: () => _gerarComOpcao(_opcoesBolao[index]),
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
