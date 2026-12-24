@@ -63,7 +63,14 @@ class _GeneratorPageState extends State<GeneratorPage> {
   }
 
   void _calcularOpcoesParaValor() {
-    final texto = _valorBolaoController.text.trim().replaceAll(',', '.');
+    var texto = _valorBolaoController.text.trim();
+    // Quando há vírgula, ela é o separador decimal (padrão BR) e qualquer
+    // ponto antes dela é separador de milhar (ex: "1.500,00") — remove os
+    // pontos antes de trocar a vírgula por ponto decimal. Sem vírgula, o
+    // ponto já é tratado como decimal normalmente pelo parser.
+    if (texto.contains(',')) {
+      texto = texto.replaceAll('.', '').replaceAll(',', '.');
+    }
     final valor = double.tryParse(texto);
 
     if (valor == null || valor <= 0) {

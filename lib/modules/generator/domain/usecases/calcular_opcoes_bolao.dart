@@ -37,17 +37,22 @@ class CalcularOpcoesBolaoUsecase {
     final tabelaPrecos = LotteryData.betPriceTable[lottery.type];
     if (tabelaPrecos == null || tabelaPrecos.isEmpty) return [];
 
+    // Toda a aritmética da cascata é feita em centavos (inteiros) para evitar
+    // que o arredondamento de ponto flutuante acumulado em subtrações
+    // sucessivas faça uma etapa ser descartada por engano (ex: restante
+    // ligeiramente abaixo do preço exato de um tamanho menor).
+    final valorCentavos = _paraCentavos(valor);
     final dezenasAscendente = tabelaPrecos.keys.toList()..sort();
     final combinacoes = <CombinacaoBolao>[];
 
     for (final tamanhoBase in dezenasAscendente) {
-      final custoBase = tabelaPrecos[tamanhoBase]!.cost;
-      if (custoBase > valor) continue; // nem 1 jogo desse tamanho cabe no valor
+      final custoBaseCentavos = _paraCentavos(tabelaPrecos[tamanhoBase]!.cost);
+      if (custoBaseCentavos > valorCentavos) continue; // nem 1 jogo desse tamanho cabe no valor
 
       final etapas = _cascatearAPartirDe(
         tamanhoBase: tamanhoBase,
         tabelaPrecos: tabelaPrecos,
-        valor: valor,
+        valorCentavos: valorCentavos,
       );
       combinacoes.add(CombinacaoBolao(etapas: etapas));
     }
@@ -55,39 +60,42 @@ class CalcularOpcoesBolaoUsecase {
     return combinacoes;
   }
 
+  static int _paraCentavos(double reais) => (reais * 100).round();
+
   /// Monta a cascata de etapas começando em [tamanhoBase]: compra o máximo de
-  /// jogos desse tamanho com [valor] e repassa o troco pelos tamanhos
+  /// jogos desse tamanho com [valorCentavos] e repassa o troco pelos tamanhos
   /// disponíveis menores que [tamanhoBase] (do maior para o menor), até o
   /// jogo simples.
   List<OpcaoBolao> _cascatearAPartirDe({
     required int tamanhoBase,
     required Map<int, ({double cost, String odds})> tabelaPrecos,
-    required double valor,
+    required int valorCentavos,
   }) {
     final tamanhosCascata = tabelaPrecos.keys
         .where((d) => d <= tamanhoBase)
         .toList()
       ..sort((a, b) => b.compareTo(a)); // do tamanhoBase para o menor
 
-    double restante = valor;
+    int restanteCentavos = valorCentavos;
     final etapas = <OpcaoBolao>[];
 
     for (final numerosPorJogo in tamanhosCascata) {
       final info = tabelaPrecos[numerosPorJogo]!;
-      final custoPorJogo = info.cost;
-      if (custoPorJogo > restante) continue;
+      final custoPorJogoCentavos = _paraCentavos(info.cost);
+      if (custoPorJogoCentavos > restanteCentavos) continue;
 
-      final quantidadeJogos =
-          (restante / custoPorJogo).floor().clamp(1, maxJogosPorOpcao);
-      final custoTotal = custoPorJogo * quantidadeJogos;
-      restante -= custoTotal;
+      final quantidadeJogos = (restanteCentavos / custoPorJogoCentavos)
+          .floor()
+          .clamp(1, maxJogosPorOpcao);
+      final custoTotalCentavos = custoPorJogoCentavos * quantidadeJogos;
+      restanteCentavos -= custoTotalCentavos;
 
       etapas.add(OpcaoBolao(
         numerosPorJogo: numerosPorJogo,
         quantidadeJogos: quantidadeJogos,
-        custoPorJogo: custoPorJogo,
-        custoTotal: custoTotal,
-        troco: restante,
+        custoPorJogo: custoPorJogoCentavos / 100,
+        custoTotal: custoTotalCentavos / 100,
+        troco: restanteCentavos / 100,
         odds: info.odds,
       ));
     }
