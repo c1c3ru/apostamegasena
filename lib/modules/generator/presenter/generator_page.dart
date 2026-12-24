@@ -73,10 +73,19 @@ class _GeneratorPageState extends State<GeneratorPage> {
     }
     final valor = double.tryParse(texto);
 
-    if (valor == null || valor <= 0) {
+    if (valor == null) {
       setState(() {
         _combinacoesBolao = [];
-        _erroValorBolao = 'Informe um valor válido maior que zero.';
+        _erroValorBolao =
+            'Não entendi esse valor. Use vírgula para os centavos, ex: 36,00.';
+      });
+      return;
+    }
+
+    if (valor <= 0) {
+      setState(() {
+        _combinacoesBolao = [];
+        _erroValorBolao = 'Informe um valor maior que zero.';
       });
       return;
     }
@@ -354,7 +363,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 final int numberOfBets = int.tryParse(_numberOfBetsController.text) ?? 1;
                 _bloc.add(BetsGenerated(
                   lotteryType: _selectedLottery,
-                  numberOfBets: numberOfBets.clamp(1, 20),
+                  numberOfBets: numberOfBets.clamp(1, CalcularOpcoesBolaoUsecase.maxJogosPorOpcao),
                   strategy: _selectedStrategy,
                   numberOfNumbers: _selectedNumberCount,
                 ));

@@ -20,8 +20,9 @@ class CalcularOpcoesBolaoUsecase {
   const CalcularOpcoesBolaoUsecase();
 
   /// Limite de jogos por etapa, para evitar sugerir uma quantidade
-  /// impraticável de apostas geradas de uma vez (mesmo limite usado na
-  /// geração manual de apostas da tela principal).
+  /// impraticável de apostas geradas de uma vez. A tela de geração manual
+  /// (`GeneratorPage`) referencia esta mesma constante para seu próprio
+  /// limite de apostas, então os dois não podem divergir silenciosamente.
   static const int maxJogosPorOpcao = 20;
 
   /// Retorna uma [CombinacaoBolao] para cada tamanho de dezenas cujo custo
