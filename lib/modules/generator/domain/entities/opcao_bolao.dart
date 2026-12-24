@@ -3,16 +3,19 @@
 // =========================================================================
 import 'package:equatable/equatable.dart';
 
-/// Uma opção de combinação de jogos que cabe dentro de um valor informado
-/// pelo usuário (ex: valor de bolão).
+/// Uma etapa de uma combinação em cascata de jogos que cabe dentro de um
+/// valor informado pelo usuário (ex: valor de bolão).
 ///
-/// Cada opção representa "N jogos de X dezenas", com o custo total e o
-/// troco restante após a compra.
+/// A combinação em cascata parte do maior número de dezenas que cabe no
+/// valor e, a cada etapa, reaproveita o valor que sobra na etapa anterior
+/// para a próxima quantidade de dezenas (menor), até o jogo simples. Cada
+/// etapa representa "N jogos de X dezenas", com o custo total e o valor que
+/// ainda resta para as próximas etapas (ou o troco final, na última etapa).
 class OpcaoBolao extends Equatable {
   /// Quantidade de dezenas por jogo (ex: 6 para jogo simples da Mega-Sena).
   final int numerosPorJogo;
 
-  /// Quantos jogos dessa quantidade de dezenas cabem no valor informado.
+  /// Quantos jogos dessa quantidade de dezenas cabem no valor restante nesta etapa.
   final int quantidadeJogos;
 
   /// Custo oficial de um único jogo com [numerosPorJogo] dezenas.
@@ -21,7 +24,8 @@ class OpcaoBolao extends Equatable {
   /// Custo total de [quantidadeJogos] jogos (quantidadeJogos * custoPorJogo).
   final double custoTotal;
 
-  /// Valor que sobra do valor informado após a compra dos jogos.
+  /// Valor que resta após esta etapa — repassado para a próxima etapa
+  /// (dezenas menores) ou, na última etapa, o troco final da combinação.
   final double troco;
 
   /// Texto de probabilidade do prêmio principal (ex: "1 em 50.063.860").

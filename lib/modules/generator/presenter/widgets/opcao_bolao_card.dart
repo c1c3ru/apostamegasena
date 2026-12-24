@@ -4,19 +4,24 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/opcao_bolao.dart';
 
-/// Exibe uma opção de combinação de jogos ("N jogos de X dezenas") calculada
-/// a partir de um valor de bolão, com custo total, troco e botão para gerar
-/// os números dessa opção.
+/// Exibe uma etapa da combinação em cascata ("N jogos de X dezenas")
+/// calculada a partir de um valor de bolão, com custo total, o valor
+/// repassado à próxima etapa (ou troco final, na última) e botão para gerar
+/// os números dessa etapa.
 class OpcaoBolaoCard extends StatelessWidget {
   final OpcaoBolao opcao;
   final Color color;
   final VoidCallback onGerar;
+  /// Indica se esta é a última etapa da cascata — nesse caso [OpcaoBolao.troco]
+  /// é o troco final da combinação, em vez do valor repassado adiante.
+  final bool isUltimaEtapa;
 
   const OpcaoBolaoCard({
     Key? key,
     required this.opcao,
     required this.color,
     required this.onGerar,
+    this.isUltimaEtapa = false,
   }) : super(key: key);
 
   String _formatarMoeda(double valor) =>
@@ -26,7 +31,8 @@ class OpcaoBolaoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final titulo = opcao.quantidadeJogos == 1
         ? '1 jogo de ${opcao.numerosPorJogo} dezenas'
-        : '${opcao.quantidadeJogos} jogos simples de ${opcao.numerosPorJogo} dezenas';
+        : '${opcao.quantidadeJogos} jogos de ${opcao.numerosPorJogo} dezenas';
+    final rotuloTroco = isUltimaEtapa ? 'Troco final' : 'Sobra p/ próxima etapa';
 
     return Card(
       elevation: 1,
@@ -54,7 +60,7 @@ class OpcaoBolaoCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'Custo: ${_formatarMoeda(opcao.custoTotal)}  •  '
-                    'Troco: ${_formatarMoeda(opcao.troco)}',
+                    '$rotuloTroco: ${_formatarMoeda(opcao.troco)}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 2),

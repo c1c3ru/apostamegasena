@@ -3,6 +3,7 @@
 // =========================================================================
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gerador_de_apostas/modules/generator/data/number_lists.dart';
+import 'package:gerador_de_apostas/modules/generator/domain/entities/combinacao_bolao.dart';
 import 'package:gerador_de_apostas/modules/generator/domain/usecases/calcular_opcoes_bolao.dart';
 
 void main() {
@@ -12,50 +13,85 @@ void main() {
     usecase = const CalcularOpcoesBolaoUsecase();
   });
 
+  CombinacaoBolao _combinacaoDe(List<CombinacaoBolao> lista, int tamanhoBase) =>
+      lista.firstWhere((c) => c.tamanhoBase == tamanhoBase);
+
   group('CalcularOpcoesBolaoUsecase — Mega-Sena', () {
-    test('R\$ 36,00 deve gerar 6 jogos simples (6 dezenas) sem troco', () {
-      final opcoes = usecase(lottery: LotteryData.megaSena, valor: 36.00);
+    test('R\$ 36,00 deve gerar só a combinação do jogo simples (6 dezenas), sem troco', () {
+      final combinacoes = usecase(lottery: LotteryData.megaSena, valor: 36.00);
 
-      final jogoSimples = opcoes.firstWhere((o) => o.numerosPorJogo == 6);
-      expect(jogoSimples.quantidadeJogos, 6);
-      expect(jogoSimples.custoPorJogo, 6.00);
-      expect(jogoSimples.custoTotal, 36.00);
-      expect(jogoSimples.troco, 0.00);
-
-      // R$ 42,00 (custo de um jogo de 7 dezenas) não cabe em R$ 36,00
-      expect(opcoes.any((o) => o.numerosPorJogo == 7), isFalse);
+      expect(combinacoes, hasLength(1));
+      final simples = combinacoes.single;
+      expect(simples.tamanhoBase, 6);
+      expect(simples.etapas, hasLength(1));
+      expect(simples.etapas.single.quantidadeJogos, 6);
+      expect(simples.custoTotal, 36.00);
+      expect(simples.trocoFinal, 0.00);
     });
 
-    test('R\$ 50,00 deve caber em 6 dezenas (8 jogos) e em 7 dezenas (1 jogo)', () {
-      final opcoes = usecase(lottery: LotteryData.megaSena, valor: 50.00);
+    test(
+        'R\$ 755,00 deve retornar uma combinação por tamanho-base (6, 7, 8, 9), '
+        'cada uma cascateando seu próprio troco pelos tamanhos menores', () {
+      final combinacoes = usecase(lottery: LotteryData.megaSena, valor: 755.00);
 
-      final seis = opcoes.firstWhere((o) => o.numerosPorJogo == 6);
-      expect(seis.quantidadeJogos, 8); // 50 / 6 = 8,33 -> 8
-      expect(seis.custoTotal, 48.00);
-      expect(seis.troco, closeTo(2.00, 0.001));
+      expect(combinacoes, hasLength(4));
+      expect(combinacoes.map((c) => c.tamanhoBase), [6, 7, 8, 9]);
 
-      final sete = opcoes.firstWhere((o) => o.numerosPorJogo == 7);
-      expect(sete.quantidadeJogos, 1); // 50 / 42 = 1,19 -> 1
-      expect(sete.custoTotal, 42.00);
-      expect(sete.troco, closeTo(8.00, 0.001));
+      // Base 6: jogo simples puro, sem tamanho menor para cascatear.
+      final base6 = _combinacaoDe(combinacoes, 6);
+      expect(base6.etapas, hasLength(1));
+      expect(base6.etapas[0].numerosPorJogo, 6);
+      expect(base6.etapas[0].quantidadeJogos, 20); // limitado pelo cap (755/6 = 125)
+      expect(base6.etapas[0].custoTotal, 120.00);
+      expect(base6.trocoFinal, closeTo(635.00, 0.001));
+
+      // Base 7: 17 jogos de 7 dezenas, troco cascateado em 6 jogos de 6 dezenas.
+      final base7 = _combinacaoDe(combinacoes, 7);
+      expect(base7.etapas, hasLength(2));
+      expect(base7.etapas[0].numerosPorJogo, 7);
+      expect(base7.etapas[0].quantidadeJogos, 17);
+      expect(base7.etapas[0].custoTotal, 714.00);
+      expect(base7.etapas[1].numerosPorJogo, 6);
+      expect(base7.etapas[1].quantidadeJogos, 6);
+      expect(base7.trocoFinal, closeTo(5.00, 0.001));
+
+      // Base 8: 4 jogos de 8, troco cascateado em 1 jogo de 7 + 6 jogos de 6.
+      final base8 = _combinacaoDe(combinacoes, 8);
+      expect(base8.etapas, hasLength(3));
+      expect(base8.etapas[0].numerosPorJogo, 8);
+      expect(base8.etapas[0].quantidadeJogos, 4);
+      expect(base8.etapas[1].numerosPorJogo, 7);
+      expect(base8.etapas[1].quantidadeJogos, 1);
+      expect(base8.etapas[2].numerosPorJogo, 6);
+      expect(base8.etapas[2].quantidadeJogos, 6);
+      expect(base8.trocoFinal, closeTo(5.00, 0.001));
+
+      // Base 9: 1 jogo de 9, 1 de 8, 1 de 7, 6 jogos de 6 — troco final R$ 5,00.
+      final base9 = _combinacaoDe(combinacoes, 9);
+      expect(base9.etapas, hasLength(4));
+      expect(base9.etapas.map((e) => e.numerosPorJogo), [9, 8, 7, 6]);
+      expect(base9.etapas.map((e) => e.quantidadeJogos), [1, 1, 1, 6]);
+      expect(base9.custoTotal, 750.00);
+      expect(base9.trocoFinal, closeTo(5.00, 0.001));
     });
 
-    test('opções devem vir ordenadas por quantidade de dezenas crescente', () {
-      final opcoes = usecase(lottery: LotteryData.megaSena, valor: 1000.00);
-      final dezenas = opcoes.map((o) => o.numerosPorJogo).toList();
-      final dezenasOrdenadas = [...dezenas]..sort();
-      expect(dezenas, dezenasOrdenadas);
+    test('combinações devem vir ordenadas do menor para o maior tamanho-base', () {
+      final combinacoes = usecase(lottery: LotteryData.megaSena, valor: 1000.00);
+      final tamanhos = combinacoes.map((c) => c.tamanhoBase).toList();
+      final tamanhosOrdenados = [...tamanhos]..sort();
+      expect(tamanhos, tamanhosOrdenados);
     });
 
-    test('limita a quantidade de jogos sugeridos por opção (máx. 20)', () {
-      final opcoes = usecase(lottery: LotteryData.megaSena, valor: 1000000.00);
-      final seis = opcoes.firstWhere((o) => o.numerosPorJogo == 6);
-      expect(seis.quantidadeJogos, CalcularOpcoesBolaoUsecase.maxJogosPorOpcao);
+    test('limita a quantidade de jogos sugeridos por etapa (máx. 20)', () {
+      // Valor suficiente para exigir 25 jogos de 20 dezenas (o maior custo da
+      // tabela) na combinação cujo tamanho-base é 20 — deve ser limitado a 20.
+      final combinacoes = usecase(lottery: LotteryData.megaSena, valor: 232560.00 * 25);
+      final base20 = _combinacaoDe(combinacoes, 20);
+      expect(base20.etapas.first.quantidadeJogos, CalcularOpcoesBolaoUsecase.maxJogosPorOpcao);
     });
 
     test('valor menor que o jogo mais barato retorna lista vazia', () {
-      final opcoes = usecase(lottery: LotteryData.megaSena, valor: 5.00);
-      expect(opcoes, isEmpty);
+      expect(usecase(lottery: LotteryData.megaSena, valor: 5.00), isEmpty);
     });
 
     test('valor zero ou negativo retorna lista vazia', () {
@@ -65,12 +101,13 @@ void main() {
   });
 
   group('CalcularOpcoesBolaoUsecase — outras loterias', () {
-    test('Quina: R\$ 36,00 deve caber em 2 jogos de 6 dezenas (R\$ 18,00 cada)', () {
-      final opcoes = usecase(lottery: LotteryData.quina, valor: 36.00);
-      final seis = opcoes.firstWhere((o) => o.numerosPorJogo == 6);
-      expect(seis.quantidadeJogos, 2);
-      expect(seis.custoTotal, 36.00);
-      expect(seis.troco, 0.00);
+    test('Quina: R\$ 36,00 deve caber em 2 jogos de 6 dezenas (R\$ 18,00 cada), sem troco', () {
+      final combinacoes = usecase(lottery: LotteryData.quina, valor: 36.00);
+      expect(combinacoes, hasLength(1));
+      final simples = combinacoes.single;
+      expect(simples.etapas.single.quantidadeJogos, 2);
+      expect(simples.custoTotal, 36.00);
+      expect(simples.trocoFinal, 0.00);
     });
   });
 }

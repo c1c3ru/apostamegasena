@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../app/app_widget.dart';
 import '../data/number_lists.dart';
 import './bloc/generator_bloc.dart';
+import '../domain/entities/combinacao_bolao.dart';
 import '../domain/entities/lottery.dart';
 import '../domain/entities/opcao_bolao.dart';
 import '../domain/usecases/calcular_opcoes_bolao.dart';
@@ -33,8 +34,9 @@ class _GeneratorPageState extends State<GeneratorPage> {
   GenerationStrategy _selectedStrategy = GenerationStrategy.frequentOnly;
   /// Quantidade de dezenas por jogo (teimosinha). null = usa o padrão da loteria.
   int? _selectedNumberCount;
-  /// Opções de combinações de jogos calculadas a partir do valor de bolão informado.
-  List<OpcaoBolao> _opcoesBolao = [];
+  /// Combinações de jogos calculadas a partir do valor de bolão informado —
+  /// uma por tamanho-base de dezenas, cada uma cascateando seu próprio troco.
+  List<CombinacaoBolao> _combinacoesBolao = [];
   String? _erroValorBolao;
 
   Lottery get _currentLottery => Lottery.fromType(_selectedLottery);
@@ -53,8 +55,8 @@ class _GeneratorPageState extends State<GeneratorPage> {
       _selectedLottery = type;
       // Reseta para o mínimo ao trocar de loteria
       _selectedNumberCount = lottery.minNumbersToPick;
-      // As opções de bolão calculadas eram da loteria anterior — descarta
-      _opcoesBolao = [];
+      // As combinações de bolão calculadas eram da loteria anterior — descarta
+      _combinacoesBolao = [];
       _erroValorBolao = null;
     });
     _bloc.add(LotteryTypeChanged(lotteryType: type));
@@ -66,17 +68,17 @@ class _GeneratorPageState extends State<GeneratorPage> {
 
     if (valor == null || valor <= 0) {
       setState(() {
-        _opcoesBolao = [];
+        _combinacoesBolao = [];
         _erroValorBolao = 'Informe um valor válido maior que zero.';
       });
       return;
     }
 
-    final opcoes = _calcularOpcoesBolao(lottery: _currentLottery, valor: valor);
+    final combinacoes = _calcularOpcoesBolao(lottery: _currentLottery, valor: valor);
 
     setState(() {
-      _opcoesBolao = opcoes;
-      _erroValorBolao = opcoes.isEmpty
+      _combinacoesBolao = combinacoes;
+      _erroValorBolao = combinacoes.isEmpty
           ? 'Nenhum jogo de ${_currentLottery.name} cabe nesse valor.'
           : null;
     });
@@ -418,29 +420,56 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
               ),
             ],
-            if (_opcoesBolao.isNotEmpty) ...[
+            if (_combinacoesBolao.isNotEmpty) ...[
               const SizedBox(height: 14),
               Text(
-                'Opções disponíveis:',
+                'Combinações disponíveis (cada uma reaproveita seu próprio troco '
+                'em jogos de dezenas menores):',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 8),
-              ListView.separated(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: _opcoesBolao.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  return OpcaoBolaoCard(
-                    opcao: _opcoesBolao[index],
-                    color: primaryColor,
-                    onGerar: () => _gerarComOpcao(_opcoesBolao[index]),
-                  );
-                },
-              ),
+              ..._combinacoesBolao.map((combinacao) => _buildCombinacaoBolao(context, combinacao, primaryColor)),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  /// Exibe uma [CombinacaoBolao]: o cabeçalho com o tamanho-base, cada etapa
+  /// da cascata (reaproveitando o troco em dezenas menores) e o resumo de
+  /// custo total/troco final dessa combinação.
+  Widget _buildCombinacaoBolao(BuildContext context, CombinacaoBolao combinacao, Color primaryColor) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'A partir de ${combinacao.tamanhoBase} dezenas:',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemCount: combinacao.etapas.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              return OpcaoBolaoCard(
+                opcao: combinacao.etapas[index],
+                color: primaryColor,
+                isUltimaEtapa: index == combinacao.etapas.length - 1,
+                onGerar: () => _gerarComOpcao(combinacao.etapas[index]),
+              );
+            },
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Total usado: R\$ ${combinacao.custoTotal.toStringAsFixed(2).replaceAll('.', ',')}'
+            '  •  Troco final: R\$ ${combinacao.trocoFinal.toStringAsFixed(2).replaceAll('.', ',')}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
       ),
     );
   }
@@ -770,11 +799,16 @@ class _GeneratorPageState extends State<GeneratorPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Apostas Geradas (${state.lotteryName})',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      'Apostas Geradas (${state.lotteryName})',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    ),
                   ),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         icon: const Icon(Icons.compare_arrows),
