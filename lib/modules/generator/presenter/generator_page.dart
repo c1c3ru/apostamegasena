@@ -9,9 +9,13 @@ import 'package:share_plus/share_plus.dart';
 import '../../../app/app_widget.dart';
 import '../data/number_lists.dart';
 import './bloc/generator_bloc.dart';
+import '../domain/entities/combinacao_bolao.dart';
 import '../domain/entities/lottery.dart';
+import '../domain/entities/opcao_bolao.dart';
+import '../domain/usecases/calcular_opcoes_bolao.dart';
 import '../domain/usecases/generate_bets.dart';
 import './widgets/bet_card.dart';
+import './widgets/opcao_bolao_card.dart';
 import './widgets/about_section.dart';
 
 class GeneratorPage extends StatefulWidget {
@@ -24,10 +28,16 @@ class GeneratorPage extends StatefulWidget {
 class _GeneratorPageState extends State<GeneratorPage> {
   final _bloc = Modular.get<GeneratorBloc>();
   final _numberOfBetsController = TextEditingController(text: '1');
+  final _valorBolaoController = TextEditingController();
+  final _calcularOpcoesBolao = const CalcularOpcoesBolaoUsecase();
   LotteryType _selectedLottery = LotteryType.megaSena;
   GenerationStrategy _selectedStrategy = GenerationStrategy.frequentOnly;
   /// Quantidade de dezenas por jogo (teimosinha). null = usa o padrão da loteria.
   int? _selectedNumberCount;
+  /// Combinações de jogos calculadas a partir do valor de bolão informado —
+  /// uma por tamanho-base de dezenas, cada uma cascateando seu próprio troco.
+  List<CombinacaoBolao> _combinacoesBolao = [];
+  String? _erroValorBolao;
 
   Lottery get _currentLottery => Lottery.fromType(_selectedLottery);
 
@@ -45,13 +55,64 @@ class _GeneratorPageState extends State<GeneratorPage> {
       _selectedLottery = type;
       // Reseta para o mínimo ao trocar de loteria
       _selectedNumberCount = lottery.minNumbersToPick;
+      // As combinações de bolão calculadas eram da loteria anterior — descarta
+      _combinacoesBolao = [];
+      _erroValorBolao = null;
     });
     _bloc.add(LotteryTypeChanged(lotteryType: type));
+  }
+
+  void _calcularOpcoesParaValor() {
+    var texto = _valorBolaoController.text.trim();
+    // Quando há vírgula, ela é o separador decimal (padrão BR) e qualquer
+    // ponto antes dela é separador de milhar (ex: "1.500,00") — remove os
+    // pontos antes de trocar a vírgula por ponto decimal. Sem vírgula, o
+    // ponto já é tratado como decimal normalmente pelo parser.
+    if (texto.contains(',')) {
+      texto = texto.replaceAll('.', '').replaceAll(',', '.');
+    }
+    final valor = double.tryParse(texto);
+
+    if (valor == null) {
+      setState(() {
+        _combinacoesBolao = [];
+        _erroValorBolao =
+            'Não entendi esse valor. Use vírgula para os centavos, ex: 36,00.';
+      });
+      return;
+    }
+
+    if (valor <= 0) {
+      setState(() {
+        _combinacoesBolao = [];
+        _erroValorBolao = 'Informe um valor maior que zero.';
+      });
+      return;
+    }
+
+    final combinacoes = _calcularOpcoesBolao(lottery: _currentLottery, valor: valor);
+
+    setState(() {
+      _combinacoesBolao = combinacoes;
+      _erroValorBolao = combinacoes.isEmpty
+          ? 'Nenhum jogo de ${_currentLottery.name} cabe nesse valor.'
+          : null;
+    });
+  }
+
+  void _gerarComOpcao(OpcaoBolao opcao) {
+    _bloc.add(BetsGenerated(
+      lotteryType: _selectedLottery,
+      numberOfBets: opcao.quantidadeJogos,
+      strategy: _selectedStrategy,
+      numberOfNumbers: opcao.numerosPorJogo,
+    ));
   }
 
   @override
   void dispose() {
     _numberOfBetsController.dispose();
+    _valorBolaoController.dispose();
     _bloc.close();
     super.dispose();
   }
@@ -285,6 +346,8 @@ class _GeneratorPageState extends State<GeneratorPage> {
             _buildPixCard(context),
             const SizedBox(height: 16),
             _buildOptionsCard(context),
+            const SizedBox(height: 16),
+            _buildValorBolaoCard(context),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               icon: const Icon(Icons.casino, color: Colors.white),
@@ -300,7 +363,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 final int numberOfBets = int.tryParse(_numberOfBetsController.text) ?? 1;
                 _bloc.add(BetsGenerated(
                   lotteryType: _selectedLottery,
-                  numberOfBets: numberOfBets.clamp(1, 20),
+                  numberOfBets: numberOfBets.clamp(1, CalcularOpcoesBolaoUsecase.maxJogosPorOpcao),
                   strategy: _selectedStrategy,
                   numberOfNumbers: _selectedNumberCount,
                 ));
@@ -312,6 +375,117 @@ class _GeneratorPageState extends State<GeneratorPage> {
             const AboutSection(),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildValorBolaoCard(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '💰 Quanto você tem para apostar?',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Informe um valor (ex: valor de bolão) e veja quais combinações de '
+              'jogos cabem nele — do jogo simples ao jogo com mais dezenas.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _valorBolaoController,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    decoration: InputDecoration(
+                      prefixText: 'R\$ ',
+                      hintText: 'Ex: 36,00',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
+                    onSubmitted: (_) => _calcularOpcoesParaValor(),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: _calcularOpcoesParaValor,
+                  child: const Text('Calcular', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            ),
+            if (_erroValorBolao != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _erroValorBolao!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+              ),
+            ],
+            if (_combinacoesBolao.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Text(
+                'Combinações disponíveis (cada uma reaproveita seu próprio troco '
+                'em jogos de dezenas menores):',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              ..._combinacoesBolao.map((combinacao) => _buildCombinacaoBolao(context, combinacao, primaryColor)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Exibe uma [CombinacaoBolao]: o cabeçalho com o tamanho-base, cada etapa
+  /// da cascata (reaproveitando o troco em dezenas menores) e o resumo de
+  /// custo total/troco final dessa combinação.
+  Widget _buildCombinacaoBolao(BuildContext context, CombinacaoBolao combinacao, Color primaryColor) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'A partir de ${combinacao.tamanhoBase} dezenas:',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemCount: combinacao.etapas.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              return OpcaoBolaoCard(
+                opcao: combinacao.etapas[index],
+                color: primaryColor,
+                isUltimaEtapa: index == combinacao.etapas.length - 1,
+                onGerar: () => _gerarComOpcao(combinacao.etapas[index]),
+              );
+            },
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Total usado: R\$ ${combinacao.custoTotal.toStringAsFixed(2).replaceAll('.', ',')}'
+            '  •  Troco final: R\$ ${combinacao.trocoFinal.toStringAsFixed(2).replaceAll('.', ',')}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
       ),
     );
   }
@@ -641,11 +815,16 @@ class _GeneratorPageState extends State<GeneratorPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Apostas Geradas (${state.lotteryName})',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      'Apostas Geradas (${state.lotteryName})',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    ),
                   ),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         icon: const Icon(Icons.compare_arrows),
